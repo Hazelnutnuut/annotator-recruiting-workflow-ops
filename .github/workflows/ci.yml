@@ -1,0 +1,18 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python sample_data/make_sample_data.py
+      - run: python -m unittest discover -s tests -t . -v
+      - run: |
+          python -m annotator_ops screen sample_data/applications.csv --out out
+          python -m annotator_ops metrics sample_data/claims.csv sample_data/reviews.csv --out out
